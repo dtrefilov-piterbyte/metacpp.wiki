@@ -94,7 +94,7 @@ This will execute the following SQL code (in sqlite3 syntax)
 
 This code will build and execute following statement
 
-    SELECT Person.id, Person.name, Person.age, Person.cat_weight, Person.cityId FROM Person INNER JOIN City ON (((Person.age IS NULL OR (Person.age + (2.5 * Person.cat_weight)) > 250) AND Person.cityId = City.id) AND (Person.name LIKE 'invalid_%')) AND City.name = 'Bangkok' LIMIT 10
+    SELECT Person.id, Person.name, Person.age, Person.cat_weight, Person.cityId FROM Person INNER JOIN City ON (((Person.age IS NULL OR (Person.age + (2.5 * Person.cat_weight)) > 250) AND Person.cityId = City.id) AND NOT Person.name LIKE 'invalid_%') AND City.name = 'Bangkok' LIMIT 10
 
 
 ... after which will print out names of all persons. Here SqlResultSet is a forward-iterable collection of rows. Each time the iterator is advanced to the next row, the result is written to the storable object.
