@@ -18,8 +18,8 @@ Let's see the code sample of how you are declaring the schema of an example data
     META_INFO(City)
     
     DECLARE_STORABLE(City,
-                     PRIMARY_KEY(COL(City, id)),
-                     UNIQUE_INDEX(COL(City, id))
+                     PRIMARY_KEY(COL(City::id)),
+                     UNIQUE_INDEX(COL(City::id))
                      )
     
     class Person : public Object
@@ -45,14 +45,14 @@ Let's see the code sample of how you are declaring the schema of an example data
     META_INFO(Person)
     
     DECLARE_STORABLE(Person,
-                     PRIMARY_KEY(COL(Person, id)),
-                     REFERENCES(COL(Person, cityId), COL(City, id)),
-                     UNIQUE_INDEX(COL(Person, id)),
-                     INDEX(COL(Person, cityId)),
-                     CHECK(COL(Person, age), COL(Person, age) < 120)    // people do not live so much
+                     PRIMARY_KEY(COL(Person::id)),
+                     REFERENCES(COL(Person::cityId), COL(City::id)),
+                     UNIQUE_INDEX(COL(Person::id)),
+                     INDEX(COL(Person::cityId)),
+                     CHECK(COL(Person::age), COL(Person::age) < 120)    // people do not live so much
                      )
 
-Here we have two tables: City and Person. First of all you are declaring class derived from Object with it's metadata (see [page]()). This data is used for accessing object fields at runtime and binding them to the tables in relational database. With macro DECLARE_STORABLE we are creating wrapper template class Storable<> and providing table [constraint]() definitions.
+Here we have two tables: City and Person. First of all you are declaring class derived from Object with it's metadata (see [page]()). This data is used for accessing object fields at run-time and binding them to the tables in relational database. With macro DECLARE_STORABLE(Table) we are instantiating wrapper template class Storable<Table> and providing table [constraint](constraints) definitions.
 Next we may use this information to create database schema
 
     SqlTransaction transaction;
@@ -75,14 +75,14 @@ This will execute the following SQL code (in sqlite3 syntax)
     {
         SqlTransaction transaction;
         Storable<Person> person;
-        SqlResultSet resultSet = person.select().innerJoin<City>().where((COL(Person, age).isNull() ||
-                                                COL(Person, age) + 2.5  * COL(Person, cat_weight) > 250) &&
-                                                COL(Person, cityId) == COL(City, id) &&
-                                                !COL(Person, name).like("invalid_%") &&
-                                                COL(City, name) == String("Bangkok")).
+        SqlResultSet resultSet = person.select().innerJoin<City>().where((COL(Person::age).isNull() ||
+                                                COL(Person::age) + 2.5  * COL(Person::cat_weight) > 250) &&
+                                                COL(Person::cityId) == COL(City::id) &&
+                                                !COL(Person::name).like("invalid_%") &&
+                                                COL(City::name) == String("Bangkok")).
                                                 limit(10).exec(transaction);
 
-        for (auto it : resultSet)
+        for (auto rowId : resultSet)
         {
             std::cout << person.name << std::endl;
         }
@@ -98,4 +98,79 @@ This code will build and execute following statement
 
 
 ... after which will print out names of all persons. Here SqlResultSet is a forward-iterable collection of rows. Each time the iterator is advanced to the next row, the result is written to the storable object.
+
+#Insertions
+Insertions are used for persisting of objects. The sample code is pretty strait forward.
+
+    try
+    {
+        SqlTransaction transaction;
+        Storable<City> city;
+        auto resultSet = city.select().where(COL(City::name) == String("Moscow"))
+                .exec(transaction);
+        auto it = resultSet.begin();
+        if (it != resultSet.end())
+        {
+            Storable<Person> person;
+            person.init();
+            person.id = 0;
+            person.age.reset();
+            person.cat_weight.reset();
+            person.cityId = city.id;
+            person.name = "Pupkin";
+            ASSERT_EQ(1, person.insertOne(transaction));
+        }
+
+        transaction.commit();
+    }
+    catch (const std::exception& ex)
+    {
+        throw;
+    }
+
+There's no need in manual manipulations with SqlStatementSelect, you are simply initializing all fields of the object and invoking insertOne() on it.
+
+#Updates
+It is possible to perform updates in two different ways. 
+By manual specification of SqlStatementUpdate:
+
+    try
+    {
+        SqlTransaction transaction;
+        Storable<Person> person;
+        person.update().ref<City>().set(COL(Person::age) = null, COL(Person::cat_weight) = null)
+                .where(COL(Person::cityId) == COL(City::id) && COL(City::name) == String("Moscow") &&
+                       (COL(Person::age) == null || COL(Person::cat_weight) == null)).exec(transaction);
+        transaction.commit();
+    }
+    catch (const std::exception& ex)
+    {
+        throw;
+    }
+
+
+By persisting changes of object previously selected from the database by calling updateOne():
+
+    person.updateOne(transaction);
+
+#Deletions
+Deletions are performed similar to updates.
+By specification of SqlStatementDelete:
+
+    try
+    {
+        SqlTransaction transaction;
+        Storable<Person> person;
+        int numRows = person.remove().ref<City>().where(COL(City::id) == COL(Person::cityId) &&
+                                                        COL(City::name) == String("Moscow") &&
+                                                        COL(Person::name).like("invalid_%")).exec(transaction);
+    }
+    catch (const std::exception& ex)
+    {
+        throw;
+    }
+
+By calling to removeOne():
+
+    person.removeOne(transaction)
 
