@@ -52,7 +52,7 @@ Let's see the code sample of how you are declaring the schema of an example data
                      CHECK(COL(Person::age), COL(Person::age) < 120)    // people do not live so much
                      )
 
-Here we have two tables: City and Person. First of all you are declaring class derived from Object with it's metadata (see [page]()). This data is used for accessing object fields at run-time and binding them to the tables in relational database. With macro DECLARE_STORABLE(Table) we are instantiating wrapper template class Storable<Table> and providing table [constraint](constraints) definitions.
+Here we have two tables: City and Person. First of all you are declaring class derived from Object with it's metadata (see [page](introspection)). This data is used for accessing object fields at run-time and binding them to the tables in relational database. With macro DECLARE_STORABLE(Table) we are instantiating wrapper template class Storable<Table> and providing table [constraint definitions](constraints).
 Next we may use this information to create database schema
 
     SqlTransaction transaction;
@@ -118,7 +118,7 @@ Insertions are used for persisting of objects. The sample code is pretty strait 
             person.cat_weight.reset();
             person.cityId = city.id;
             person.name = "Pupkin";
-            ASSERT_EQ(1, person.insertOne(transaction));
+            ASSERT_TRUE(1, person.insertOne(transaction));
         }
 
         transaction.commit();
@@ -128,7 +128,7 @@ Insertions are used for persisting of objects. The sample code is pretty strait 
         throw;
     }
 
-There's no need in manual manipulations with SqlStatementSelect, you are simply initializing all fields of the object and invoking insertOne() on it.
+There's no need in manual manipulations with SqlStatementSelect, you are simply initializing all fields of the object and invoking insertOne() on it. After inserting, the auto-generated primary key (if exists) is filled with it's correct value.
 
 #Updates
 It is possible to perform updates in two different ways. 
@@ -173,4 +173,3 @@ By specification of SqlStatementDelete:
 By calling to removeOne():
 
     person.removeOne(transaction)
-
