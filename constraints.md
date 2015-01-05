@@ -15,8 +15,8 @@ As specified in [ORM overlook](orm-overlook) you may specify column constraints 
 #Indices
 Non-unique (i.e. multiple rows may have the same value) indices are created with
 
-INDEX(COL(Person::cityId))
+    INDEX(COL(Person::cityId))
 
 Unique indices
 
-UNIQUE_INDEX(COL(Person::id))
+    UNIQUE_INDEX(COL(Person::id))
