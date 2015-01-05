@@ -69,7 +69,7 @@ This will execute the following SQL code (in sqlite3 syntax)
     CREATE INDEX IF NOT EXISTS idx_Person_cityId ON Person(cityId)
 
 ##Object manipulations
-#Selections
+###Selections
 
     try
     {
@@ -99,7 +99,7 @@ This code will build and execute following statement
 
 ... after which will print out names of all persons. Here SqlResultSet is a forward-iterable collection of rows. Each time the iterator is advanced to the next row, the result is written to the storable object.
 
-#Insertions
+###Insertions
 Insertions are used for persisting of objects. The sample code is pretty strait forward.
 
     try
@@ -130,7 +130,7 @@ Insertions are used for persisting of objects. The sample code is pretty strait 
 
 There's no need in manual manipulations with SqlStatementSelect, you are simply initializing all fields of the object and invoking insertOne() on it. After inserting, the auto-generated primary key (if exists) is filled with it's correct value.
 
-#Updates
+###Updates
 It is possible to perform updates in two different ways. 
 By manual specification of SqlStatementUpdate:
 
@@ -153,7 +153,7 @@ By persisting changes of object previously selected from the database by calling
 
     person.updateOne(transaction);
 
-#Deletions
+###Deletions
 Deletions are performed similar to updates.
 By specification of SqlStatementDelete:
 
