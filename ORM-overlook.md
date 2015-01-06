@@ -52,7 +52,7 @@ Let's see the code sample of how you are declaring the schema of an example data
                      CHECK(COL(Person::age), COL(Person::age) < 120)    // people do not live so much
                      )
 
-Here we have two tables: City and Person. First of all you are declaring class derived from Object with it's metadata (see [page](introspection)). This data is used for accessing object fields at run-time and binding them to the tables in relational database. With macro DECLARE_STORABLE(Table) we are instantiating wrapper template class Storable<Table> and providing table [constraint definitions](constraints).
+Here we have two tables: City and Person. First of all you are declaring class derived from Object with it's metadata (see [page](introspection)). This data is used for accessing object fields at run-time and binding them to the tables in relational database. With macro DECLARE_STORABLE(Table) we are instantiating wrapper template class Storable\<Table\> and providing table [constraint definitions](constraints).
 Next we may use this information to create database schema
 
     SqlTransaction transaction;
@@ -170,6 +170,6 @@ By specification of SqlStatementDelete:
         throw;
     }
 
-By calling to removeOne():
+By calling removeOne():
 
     person.removeOne(transaction)
