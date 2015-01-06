@@ -13,6 +13,7 @@ As specified in [ORM overlook](orm-overlook) you may specify column constraints 
     CHECK(COL(Person::age), COL(Person::age) < 120)
 
 #Indices
+Only single column indices are supported.
 Non-unique (i.e. multiple rows may have the same value) indices are created with
 
     INDEX(COL(Person::cityId))
