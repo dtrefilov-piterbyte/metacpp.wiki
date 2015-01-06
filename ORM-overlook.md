@@ -173,3 +173,6 @@ By specification of SqlStatementDelete:
 By calling removeOne():
 
     person.removeOne(transaction)
+
+##Connectors
+Metacpp currently supports PostgreSQL and Sqlite3 DBMSes.
