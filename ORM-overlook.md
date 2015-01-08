@@ -118,7 +118,7 @@ Insertions are used for persisting of objects. The sample code is pretty strait 
             person.cat_weight.reset();
             person.cityId = city.id;
             person.name = "Pupkin";
-            ASSERT_TRUE(1, person.insertOne(transaction));
+            person.insertOne(transaction);
         }
 
         transaction.commit();
