@@ -15,6 +15,7 @@ Let's see the code sample of how you are declaring the schema of an example data
         FIELD_INFO(City, name, "Moscow")
     STRUCT_INFO_END(City)
     
+    REFLECTIBLE_F(City)
     META_INFO(City)
     
     DECLARE_STORABLE(City,
@@ -42,6 +43,7 @@ Let's see the code sample of how you are declaring the schema of an example data
         FIELD_INFO(Person, cityId)
     STRUCT_INFO_END(Person)
     
+    REFLECTIBLE_F(Person)
     META_INFO(Person)
     
     DECLARE_STORABLE(Person,
