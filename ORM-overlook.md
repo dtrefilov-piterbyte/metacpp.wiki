@@ -177,4 +177,4 @@ By calling removeOne():
     person.removeOne(transaction)
 
 ##Connectors
-Metacpp currently supports PostgreSQL and Sqlite3 DBMSes.
+Metacpp currently supports PostgreSQL, MySQL and Sqlite3 DBMSes.
